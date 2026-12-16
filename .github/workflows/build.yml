@@ -9,7 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build with Buildozer
-             - name: Build with Buildozer
         run: yes | buildozer -v android debug
 
       - name: Upload APK
