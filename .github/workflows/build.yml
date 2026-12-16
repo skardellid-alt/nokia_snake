@@ -9,18 +9,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - uses: android-actions/setup-android@v3
       - name: Install system dependencies and Buildozer
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install buildozer cython==0.29.36
-      - name: Build APK
-        env:
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+      - name: Setup SDK and Build APK
         run: |
-          mkdir -p ~/.buildozer/android/platform
-          ln -s "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$HOME/.buildozer/android/platform"
+          cp -r /usr/local/lib/android/sdk "$SDK_DIR"
+          ln -s "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools" || ln -s "$SDK_DIR/cmdline-tools/16.0" "$SDK_DIR/tools"
+          yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "build-tools;34.0.0" "platforms;android-33"
           yes | buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
