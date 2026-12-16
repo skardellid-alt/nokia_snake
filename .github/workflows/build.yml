@@ -12,10 +12,10 @@ jobs:
         run: |
           SDK_DIR="/github/home/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools"
-          wget -q https://google.com -O cmdtools.zip
-          unzip -q cmdtools.zip -d "$SDK_DIR/cmdline-tools"
+          python3 -c "import urllib.request, zipfile; urllib.request.urlretrieve('https://google.com', 'cmdtools.zip'); zipfile.ZipFile('cmdtools.zip').extractall('$SDK_DIR/cmdline-tools')"
           mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
           ln -s "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
+          chmod +x "$SDK_DIR/tools/bin/sdkmanager"
           yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "build-tools;34.0.0" "platform-tools" "platforms;android-33"
       - name: Build with Buildozer
         run: yes | buildozer -v android debug
