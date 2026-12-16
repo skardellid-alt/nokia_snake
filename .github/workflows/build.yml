@@ -8,10 +8,15 @@ jobs:
       image: kivy/buildozer:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install stable Android build-tools
+      - name: Setup Android SDK and stable build-tools
         run: |
-          mkdir -p /github/home/.buildozer/android/platform/android-sdk/build-tools
-          yes | sdkmanager --sdk_root=/github/home/.buildozer/android/platform/android-sdk "build-tools;34.0.0" || true
+          SDK_DIR="/github/home/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools"
+          wget -q https://google.com -O cmdtools.zip
+          unzip -q cmdtools.zip -d "$SDK_DIR/cmdline-tools"
+          mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
+          ln -s "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
+          yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "build-tools;34.0.0" "platform-tools" "platforms;android-33"
       - name: Build with Buildozer
         run: yes | buildozer -v android debug
       - name: Upload APK
