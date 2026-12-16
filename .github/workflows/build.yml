@@ -4,21 +4,24 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: kivy/buildozer:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Android SDK and stable build-tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: android-actions/setup-android@v3
+      - name: Install system dependencies and Buildozer
         run: |
-          SDK_DIR="/github/home/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK_DIR/cmdline-tools"
-          python3 -c "import urllib.request, zipfile; urllib.request.urlretrieve('https://google.com', 'cmdtools.zip'); zipfile.ZipFile('cmdtools.zip').extractall('$SDK_DIR/cmdline-tools')"
-          mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
-          ln -s "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
-          chmod +x "$SDK_DIR/tools/bin/sdkmanager"
-          yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "build-tools;34.0.0" "platform-tools" "platforms;android-33"
-      - name: Build with Buildozer
-        run: yes | buildozer -v android debug
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install buildozer cython==0.29.36
+      - name: Build APK
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: |
+          mkdir -p ~/.buildozer/android/platform
+          ln -s "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
+          yes | buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
